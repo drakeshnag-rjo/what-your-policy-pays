@@ -1,0 +1,11 @@
+{
+  "name": "what-your-policy-pays",
+  "version": "1.0.0",
+  "description": "Turns an Indian health policy's structural clauses into the one number that matters: what it would actually pay on a real hospital bill.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node build.js"
+  }
+}

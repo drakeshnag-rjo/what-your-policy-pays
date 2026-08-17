@@ -1,0 +1,768 @@
+<title>What Your Policy Actually Pays</title>
+
+<style>
+  :root {
+    --ground: #f3f1f4;
+    --surface: #ffffff;
+    --surface-sunk: #faf8fb;
+    --rule: #ded7e0;
+    --rule-strong: #c2b6c7;
+
+    --ink: #211c24;
+    --ink-soft: #665c6b;
+    --ink-faint: #8f8495;
+
+    --accent: #6b2d5c;
+    --accent-quiet: #f1e4ee;
+
+    --highlight: #8a6410;
+    --highlight-quiet: #fbf0d6;
+
+    --alarm: #a32c3a;
+    --alarm-quiet: #f8e3e5;
+
+    --good: #2f6b4f;
+    --good-quiet: #deede5;
+
+    --shadow: 0 1px 2px rgba(33, 28, 36, .06), 0 10px 26px -14px rgba(33, 28, 36, .24);
+
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --doc: Georgia, "Times New Roman", "Nimbus Roman", serif;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #16121a;
+      --surface: #1f1924;
+      --surface-sunk: #191420;
+      --rule: #362c3d;
+      --rule-strong: #4b3f53;
+
+      --ink: #efe9f2;
+      --ink-soft: #a99db0;
+      --ink-faint: #857a8c;
+
+      --accent: #d89bc6;
+      --accent-quiet: #331a2d;
+
+      --highlight: #e8be5c;
+      --highlight-quiet: #3a2e12;
+
+      --alarm: #ff8a96;
+      --alarm-quiet: #3d1a20;
+
+      --good: #63c295;
+      --good-quiet: #14331f;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 26px -14px rgba(0, 0, 0, .75);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #16121a;
+    --surface: #1f1924;
+    --surface-sunk: #191420;
+    --rule: #362c3d;
+    --rule-strong: #4b3f53;
+
+    --ink: #efe9f2;
+    --ink-soft: #a99db0;
+    --ink-faint: #857a8c;
+
+    --accent: #d89bc6;
+    --accent-quiet: #331a2d;
+
+    --highlight: #e8be5c;
+    --highlight-quiet: #3a2e12;
+
+    --alarm: #ff8a96;
+    --alarm-quiet: #3d1a20;
+
+    --good: #63c295;
+    --good-quiet: #14331f;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 26px -14px rgba(0, 0, 0, .75);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 30px 20px 80px; }
+
+  .masthead { border-bottom: 1px solid var(--rule-strong); padding-bottom: 18px; margin-bottom: 26px; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 8px;
+  }
+
+  h1 {
+    font-size: clamp(29px, 4.3vw, 46px); line-height: 1.06; letter-spacing: -.02em;
+    font-weight: 700; margin: 0; text-wrap: balance; max-width: 18ch;
+  }
+
+  .standfirst { margin: 12px 0 0; color: var(--ink-soft); max-width: 64ch; }
+
+  .columns { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: start; }
+  @media (max-width: 960px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static !important; }
+  }
+
+  .rail { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 36px); overflow-y: auto; }
+  @media (max-width: 960px) { .rail { max-height: none; overflow: visible; } }
+
+  .statement { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; box-shadow: var(--shadow); }
+
+  .panel-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; border-bottom: 1px solid var(--rule); background: var(--surface-sunk);
+  }
+  .panel-head h2 {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    font-weight: 600; margin: 0; color: var(--ink-soft);
+  }
+
+  .panel-body { padding: 16px 18px; }
+  .panel-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; max-width: 68ch; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > span {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+
+  input[type="number"], input[type="date"], select {
+    font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums;
+    color: var(--ink); background: var(--surface-sunk);
+    border: 1px solid var(--rule-strong); border-radius: 2px; padding: 6px 8px;
+    width: 100%; min-width: 0;
+  }
+  input:disabled { opacity: .45; }
+  input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); grid-column: 1 / -1; }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  details.more { grid-column: 1 / -1; }
+  details.more > summary {
+    cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent); padding: 5px 0;
+  }
+  details.more[open] > summary { margin-bottom: 8px; }
+
+  /* ---- hero ---- */
+  .verdict-row { display: flex; flex-wrap: wrap; gap: 6px 30px; padding: 20px 18px 8px; }
+  .figure { display: flex; flex-direction: column; }
+  .figure .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .figure .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: clamp(20px, 3vw, 29px); font-weight: 600; letter-spacing: -.02em;
+  }
+  .figure.paid .value { color: var(--good); }
+  .figure.lost .value { color: var(--alarm); }
+
+  .bar-wrap { padding: 8px 18px 4px; }
+  svg.bar { display: block; width: 100%; height: auto; }
+  .bar-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 18px;
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .bar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+  .ratio-line {
+    margin: 0; padding: 14px 18px; border-top: 1px solid var(--rule);
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .ratio-line strong { color: var(--alarm); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ---- tables ---- */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+  td.why { white-space: normal; color: var(--ink-soft); font-size: 12.5px; min-width: 260px; text-align: left; }
+  thead th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; background: var(--surface-sunk);
+  }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tr.pick td { background: var(--good-quiet); }
+  tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--good); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- waiting ---- */
+  .waits { display: flex; flex-direction: column; }
+  .wait {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px 16px; align-items: baseline;
+    padding: 11px 18px; border-bottom: 1px solid var(--rule);
+  }
+  .wait:last-child { border-bottom: 0; }
+  .wait .w-label { font-weight: 600; font-size: 14px; }
+  .wait .w-detail { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); margin-top: -6px; }
+  .wait .w-date { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-soft); }
+  .flagbox {
+    grid-column: 1 / -1; margin-top: 6px; padding: 9px 11px;
+    background: var(--highlight-quiet); border-left: 3px solid var(--highlight);
+    font-size: 12.5px; border-radius: 2px;
+  }
+
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 2px; border: 1px solid currentColor;
+  }
+  .pill.good { color: var(--good); }
+  .pill.alarm { color: var(--alarm); }
+  .pill.warn { color: var(--highlight); }
+
+  .verdict {
+    padding: 14px 18px; border-left: 3px solid var(--accent);
+    background: var(--accent-quiet); border-radius: 2px;
+  }
+  .verdict.is-alarm { border-left-color: var(--alarm); background: var(--alarm-quiet); }
+  .verdict.is-good { border-left-color: var(--good); background: var(--good-quiet); }
+  .verdict p { margin: 0; font-size: 14px; max-width: 70ch; }
+  .verdict p + p { margin-top: 7px; color: var(--ink-soft); }
+  .verdict .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+
+  /* ---- clause decoder ---- */
+  .clauses { display: flex; flex-direction: column; gap: 0; }
+  .clause { padding: 16px 18px; border-bottom: 1px solid var(--rule); }
+  .clause:last-child { border-bottom: 0; }
+  .clause-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .clause-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .cost { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--alarm); font-size: 15px; }
+
+  /* The document's own voice, set apart from ours. */
+  blockquote.says {
+    margin: 10px 0 0; padding: 10px 0 10px 14px;
+    border-left: 2px solid var(--rule-strong);
+    font-family: var(--doc); font-style: italic; font-size: 14px; line-height: 1.6;
+    color: var(--ink-soft); max-width: 72ch;
+  }
+  .means { margin: 10px 0 0; font-size: 14px; max-width: 72ch; }
+  .watch {
+    margin: 10px 0 0; padding: 10px 12px; font-size: 13px;
+    background: var(--highlight-quiet); border-left: 3px solid var(--highlight);
+    border-radius: 2px; max-width: 72ch;
+  }
+  .section-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-faint); padding: 14px 18px 2px; display: block;
+  }
+
+  .error { padding: 13px 18px; border-left: 3px solid var(--alarm); background: var(--alarm-quiet); font-size: 14px; border-radius: 2px; }
+
+  .colophon {
+    margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule);
+    font-size: 12.5px; color: var(--ink-faint); max-width: 82ch;
+  }
+  .colophon p { margin: 0 0 8px; }
+  .colophon strong { color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Indian health insurance &middot; IRDAI rules as at August 2026</p>
+    <h1>What your policy actually pays</h1>
+    <p class="standfirst">
+      The number on your certificate is a ceiling, not a payout. A handful of clauses —
+      written in language designed to be skimmed — decide what actually reaches your
+      account. Put your policy's terms and a hospital bill in, and every rupee that goes
+      missing is traced to the clause that took it.
+    </p>
+  </header>
+
+  <div class="columns">
+    <form class="rail" id="controls" autocomplete="off">
+      <section class="panel">
+        <div class="panel-head"><h2>The hospital bill</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field"><span>Room / ICU</span><input type="number" id="roomRent" value="90000" min="0" step="5000" /></label>
+            <label class="field"><span>Days admitted</span><input type="number" id="daysHospitalised" value="6" min="1" max="180" step="1" /></label>
+            <label class="field"><span>Nursing &amp; OT</span><input type="number" id="nursingAndOT" value="60000" min="0" step="5000" /></label>
+            <label class="field"><span>Doctors' fees</span><input type="number" id="professionalFees" value="120000" min="0" step="5000" /></label>
+            <label class="field"><span>Diagnostics</span><input type="number" id="diagnostics" value="45000" min="0" step="5000" /></label>
+            <label class="field"><span>Pharmacy &amp; implants</span><input type="number" id="pharmacyAndImplants" value="130000" min="0" step="5000" /></label>
+            <label class="field"><span>Consumables</span><input type="number" id="consumables" value="40000" min="0" step="5000" /></label>
+            <label class="field"><span>Other</span><input type="number" id="other" value="15000" min="0" step="5000" /></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Your policy</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field wide"><span>Sum insured (&#8377;)</span><input type="number" id="sumInsured" value="500000" min="50000" step="100000" /></label>
+            <label class="field wide">
+              <span>Room rent limit</span>
+              <select id="roomRentCapType">
+                <option value="percentOfSI" selected>% of sum insured per day</option>
+                <option value="perDay">Fixed rupees per day</option>
+                <option value="none">No room rent limit</option>
+              </select>
+            </label>
+            <label class="field"><span>Limit %</span><input type="number" id="roomRentCapPct" value="1" min="0" max="10" step="0.25" /></label>
+            <label class="field"><span>Or &#8377;/day</span><input type="number" id="roomRentCapPerDay" value="5000" min="0" step="500" /></label>
+            <label class="field"><span>Co-payment %</span><input type="number" id="copayPct" value="20" min="0" max="60" step="5" /></label>
+            <label class="field"><span>Deductible (&#8377;)</span><input type="number" id="deductible" value="0" min="0" step="25000" /></label>
+            <label class="field wide"><span>Procedure sub-limit (&#8377;, 0 = none)</span><input type="number" id="subLimit" value="0" min="0" step="50000" /></label>
+            <label class="check"><input type="checkbox" id="consumablesCovered" /> Consumables rider held</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Timing</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field"><span>Policy bought</span><input type="date" id="policyStartDate" value="2024-04-01" /></label>
+            <label class="field"><span>Today</span><input type="date" id="asOfDate" value="2026-08-17" /></label>
+            <label class="field wide">
+              <span>Claiming for</span>
+              <select id="conditionType">
+                <option value="illness">A new illness</option>
+                <option value="accident">An accident</option>
+                <option value="specific">A listed illness (cataract, hernia...)</option>
+                <option value="ped" selected>Something I had before</option>
+              </select>
+            </label>
+            <details class="more">
+              <summary>Waiting periods in your wording</summary>
+              <div class="fields">
+                <label class="field"><span>PED months</span><input type="number" id="pedMonths" value="48" min="0" max="60" step="6" /></label>
+                <label class="field"><span>Listed illness months</span><input type="number" id="specificDiseaseMonths" value="24" min="0" max="48" step="6" /></label>
+                <label class="check"><input type="checkbox" id="hasMaternityCover" /> Maternity cover held</label>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <div class="statement">
+      <div id="errorBox"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>The settlement</h2>
+          <span class="pill" id="ratioPill">&nbsp;</span>
+        </div>
+        <div class="verdict-row">
+          <div class="figure">
+            <span class="label">You believe you're covered for</span>
+            <span class="value" id="fCover">&mdash;</span>
+          </div>
+          <div class="figure paid">
+            <span class="label">The insurer would pay</span>
+            <span class="value" id="fPaid">&mdash;</span>
+          </div>
+          <div class="figure lost">
+            <span class="label">You would pay</span>
+            <span class="value" id="fLost">&mdash;</span>
+          </div>
+        </div>
+        <div class="bar-wrap"><div id="bar"></div></div>
+        <div class="bar-legend" id="barLegend"></div>
+        <p class="ratio-line" id="ratioLine">&nbsp;</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Where the rest of it went</h2></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Clause</th><th>Took</th><th>Why</th></tr>
+            </thead>
+            <tbody id="lossRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>What one change would have helped most</h2></div>
+        <div class="panel-body">
+          <p class="panel-note">
+            Each row re-runs the whole settlement with exactly one term changed, so the
+            figures are comparable and none of them double-count.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>Change</th><th>Recovers</th><th>New payout</th><th>Bill met</th></tr>
+              </thead>
+              <tbody id="fixRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>When are you actually covered?</h2></div>
+        <div class="stack" style="padding-bottom: 0;">
+          <div class="verdict" id="outlookVerdict">
+            <p id="outlookHeadline">&mdash;</p>
+            <p id="outlookDetail">&nbsp;</p>
+          </div>
+        </div>
+        <div class="waits" id="waits"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>The clauses, decoded</h2></div>
+        <span class="section-label" id="bitLabel">Clauses that cost you money on this claim</span>
+        <div class="clauses" id="clausesBit"></div>
+        <span class="section-label">Clauses that didn't bite this time &mdash; but would on a different claim</span>
+        <div class="clauses" id="clausesQuiet"></div>
+      </section>
+
+      <div class="colophon">
+        <p>
+          <strong>What this is.</strong> A calculator, not a document reader. It does not
+          open your policy or guess at your cover — you supply the structural terms, and it
+          computes the arithmetic those terms imply on the bill you enter. Wordings vary
+          between insurers; check the figures against your own schedule before relying on them.
+        </p>
+        <p>
+          <strong>Rules applied.</strong> Proportionate deduction is applied only to Associated
+          Medical Expenses — room, nursing, operation theatre and the fees of the surgeon,
+          anaesthetist and consultants. IRDAI bars pharmacy, implants, medical devices and
+          diagnostics from that definition, so those heads are paid in full whatever room you
+          took. Order of settlement: non-payables, then proportionate deduction, then any
+          procedure sub-limit, then the deductible, then co-payment, then the sum insured
+          ceiling. Pre-existing disease waiting is capped at 36 months and the moratorium at
+          60 months, per the IRDAI (Insurance Products) Regulations 2024 and the Master
+          Circular of 29 May 2024.
+        </p>
+        <p>
+          <strong>Limits.</strong> Some insurers apply co-payment before the deductible, or
+          exclude ICU charges from Associated Medical Expenses; both change the result.
+          Restore and no-claim-bonus benefits are not modelled. This is not insurance advice.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__ENGINE__*/
+
+/* ---------- presentation ---------- */
+
+const el = (id) => document.getElementById(id);
+const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function short(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+  if (abs >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+  return rupees(n);
+}
+
+function cell(text, cls) {
+  const td = document.createElement('td');
+  if (cls) td.className = cls;
+  td.textContent = text;
+  return td;
+}
+
+function row(tbody, cells, cls) {
+  const tr = document.createElement('tr');
+  if (cls) tr.className = cls;
+  cells.forEach(([text, c]) => tr.appendChild(cell(text, c)));
+  tbody.appendChild(tr);
+  return tr;
+}
+
+/* ---------- the stacked bar ---------- */
+
+const LOSS_OPACITY = [1, 0.76, 0.56, 0.42, 0.32, 0.24];
+
+function drawBar(s) {
+  const W = 720, H = 62, barY = 6, barH = 34;
+  if (!(s.totalBill > 0)) { el('bar').innerHTML = ''; el('barLegend').innerHTML = ''; return; }
+
+  const scale = (v) => (v / s.totalBill) * W;
+  const parts = [];
+  const legend = [];
+  let x = 0;
+
+  const paidW = scale(s.payable);
+  parts.push(`<rect x="0" y="${barY}" width="${paidW.toFixed(2)}" height="${barH}" fill="var(--good)" />`);
+  if (paidW > 74) {
+    parts.push(`<text x="${(paidW / 2).toFixed(1)}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--surface)">${short(s.payable)}</text>`);
+  }
+  legend.push({ colour: 'var(--good)', opacity: 1, label: `Paid by insurer · ${short(s.payable)}` });
+  x = paidW;
+
+  s.losses.forEach((l, i) => {
+    const w = scale(l.amount);
+    const opacity = LOSS_OPACITY[Math.min(i, LOSS_OPACITY.length - 1)];
+    parts.push(`<rect x="${x.toFixed(2)}" y="${barY}" width="${w.toFixed(2)}" height="${barH}" fill="var(--alarm)" opacity="${opacity}" />`);
+    if (w > 74) {
+      parts.push(`<text x="${(x + w / 2).toFixed(1)}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--surface)">${short(l.amount)}</text>`);
+    }
+    legend.push({ colour: 'var(--alarm)', opacity, label: `${l.label} · ${short(l.amount)}` });
+    x += w;
+  });
+
+  parts.push(`<rect x="0" y="${barY}" width="${W}" height="${barH}" fill="none" stroke="var(--rule-strong)" stroke-width="1" />`);
+  parts.push(`<text x="0" y="${barY + barH + 15}" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">₹0</text>`);
+  parts.push(`<text x="${W}" y="${barY + barH + 15}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">${short(s.totalBill)} billed</text>`);
+
+  el('bar').innerHTML =
+    `<svg class="bar" viewBox="0 0 ${W} ${H}" role="img" aria-label="The hospital bill split into the amount the insurer pays and the amount each clause deducts">${parts.join('')}</svg>`;
+
+  el('barLegend').innerHTML = legend
+    .map((l) => `<span><i class="sw" style="background: ${l.colour}; opacity: ${l.opacity}"></i>${l.label}</span>`)
+    .join('');
+}
+
+/* ---------- inputs ---------- */
+
+const num = (id) => {
+  const v = parseFloat(el(id).value);
+  return Number.isFinite(v) ? v : 0;
+};
+
+function readBill() {
+  return {
+    roomRent: num('roomRent'),
+    nursingAndOT: num('nursingAndOT'),
+    professionalFees: num('professionalFees'),
+    diagnostics: num('diagnostics'),
+    pharmacyAndImplants: num('pharmacyAndImplants'),
+    other: num('other'),
+    consumables: num('consumables'),
+  };
+}
+
+function readPolicy() {
+  return {
+    sumInsured: num('sumInsured'),
+    roomRentCapType: el('roomRentCapType').value,
+    roomRentCapPct: num('roomRentCapPct'),
+    roomRentCapPerDay: num('roomRentCapPerDay'),
+    daysHospitalised: Math.max(1, num('daysHospitalised')),
+    subLimit: num('subLimit'),
+    deductible: num('deductible'),
+    copayPct: num('copayPct'),
+    consumablesCovered: el('consumablesCovered').checked,
+  };
+}
+
+/* ---------- render ---------- */
+
+function render() {
+  const bill = readBill();
+  const policy = readPolicy();
+
+  // Only the relevant room-limit field stays live.
+  el('roomRentCapPct').disabled = policy.roomRentCapType !== 'percentOfSI';
+  el('roomRentCapPerDay').disabled = policy.roomRentCapType !== 'perDay';
+
+  const total = Object.values(bill).reduce((t, v) => t + v, 0);
+  if (!(total > 0)) {
+    el('errorBox').innerHTML = '<div class="error">Enter at least one line of the hospital bill.</div>';
+    return;
+  }
+  if (!(policy.sumInsured > 0)) {
+    el('errorBox').innerHTML = '<div class="error">Enter the sum insured shown on your policy certificate.</div>';
+    return;
+  }
+  el('errorBox').innerHTML = '';
+
+  const s = settle(bill, policy);
+
+  /* hero */
+  el('fCover').textContent = short(policy.sumInsured);
+  el('fPaid').textContent = short(s.payable);
+  el('fLost').textContent = short(s.outOfPocket);
+
+  const pct = s.settlementRatio * 100;
+  el('ratioPill').textContent = pct.toFixed(0) + '% of the bill met';
+  el('ratioPill').className = 'pill ' + (pct >= 80 ? 'good' : pct >= 60 ? 'warn' : 'alarm');
+
+  drawBar(s);
+
+  el('ratioLine').innerHTML = s.exceedsCap
+    ? `You took a room at <strong>${rupees(s.actualRoomPerDay)}</strong> a day against an entitlement of ` +
+      `<strong>${rupees(s.capPerDay)}</strong> (${s.capBasis}). That single fact means room, nursing, ` +
+      `theatre and doctors' fees are all paid at <strong>${(s.ratio * 100).toFixed(0)}%</strong> — though ` +
+      `pharmacy, implants and diagnostics of ${short(s.nonAmePayable)} are paid in full, because IRDAI ` +
+      `bars them from the definition of Associated Medical Expenses.`
+    : `Your room was within eligibility, so no proportionate deduction applies. ` +
+      `Of ${short(s.totalBill)} billed, ${short(s.payable)} is met by the policy.`;
+
+  /* losses */
+  const lBody = el('lossRows');
+  lBody.innerHTML = '';
+  if (!s.losses.length) {
+    row(lBody, [['Nothing — the policy met the bill in full.', ''], ['—', 'num'], ['', 'why']]);
+  } else {
+    for (const l of s.losses) {
+      row(lBody, [[l.label, ''], [rupees(l.amount), 'num'], [l.because, 'why']]);
+    }
+  }
+
+  /* fixes */
+  const imp = improvements(bill, policy);
+  const fBody = el('fixRows');
+  fBody.innerHTML = '';
+  if (!imp.rows.length) {
+    row(fBody, [['Nothing left to fix on this claim.', ''], ['—', 'num'], ['—', 'num'], ['—', 'num']]);
+  } else {
+    for (const r of imp.rows) {
+      row(fBody, [
+        [r.label, ''],
+        [rupees(r.recovers), 'num'],
+        [short(r.newPayable), 'num'],
+        [(r.newSettlementRatio * 100).toFixed(0) + '%', 'num'],
+      ], r === imp.best ? 'pick' : '');
+    }
+  }
+
+  /* waiting periods */
+  const policyStartDate = el('policyStartDate').value;
+  const asOfDate = el('asOfDate').value;
+  const conditionType = el('conditionType').value;
+
+  if (policyStartDate && asOfDate && daysBetween(policyStartDate, asOfDate) >= 0) {
+    const waitOpts = {
+      policyStartDate,
+      asOfDate,
+      pedMonths: num('pedMonths'),
+      specificDiseaseMonths: num('specificDiseaseMonths'),
+      hasMaternityCover: el('hasMaternityCover').checked,
+    };
+    const outlook = claimOutlook({ ...waitOpts, conditionType });
+    const mor = moratoriumStatus({ policyStartDate, asOfDate });
+
+    el('outlookVerdict').className = 'verdict ' + (outlook.covered ? 'is-good' : 'is-alarm');
+    el('outlookHeadline').innerHTML = outlook.covered
+      ? 'A claim of this kind would <span class="big">clear the waiting periods</span> today.'
+      : `A claim of this kind would be <span class="big">refused today</span>, and stays refused until ` +
+        `<span class="big">${outlook.clearsOn}</span>.`;
+    el('outlookDetail').textContent = mor.cleared
+      ? `You are past the ${mor.months}-month moratorium. ${mor.protects} ${mor.doesNotProtect}`
+      : `The ${mor.months}-month moratorium ends on ${mor.availableFromIso}, in ${mor.daysRemaining} days. ${mor.doesNotProtect}`;
+
+    const wBox = el('waits');
+    wBox.innerHTML = '';
+    const rows = outlook.timeline.concat([{
+      key: 'moratorium',
+      label: 'Moratorium',
+      detail: mor.protects,
+      availableFromIso: mor.availableFromIso,
+      cleared: mor.cleared,
+      daysRemaining: mor.daysRemaining,
+      term: `${mor.months} months`,
+      flag: null,
+    }]);
+
+    for (const w of rows) {
+      const div = document.createElement('div');
+      div.className = 'wait';
+
+      const label = document.createElement('span');
+      label.className = 'w-label';
+      label.textContent = w.label + ' (' + w.term + ')';
+
+      const date = document.createElement('span');
+      date.className = 'w-date';
+      date.textContent = w.availableFromIso;
+
+      const state = document.createElement('span');
+      state.className = 'pill ' + (w.cleared ? 'good' : 'alarm');
+      state.textContent = w.cleared ? 'cleared' : w.daysRemaining + ' days to go';
+
+      const detail = document.createElement('span');
+      detail.className = 'w-detail';
+      detail.textContent = w.detail;
+
+      div.appendChild(label); div.appendChild(date); div.appendChild(state); div.appendChild(detail);
+
+      if (w.flag) {
+        const flag = document.createElement('span');
+        flag.className = 'flagbox';
+        flag.textContent = w.flag;
+        div.appendChild(flag);
+      }
+      wBox.appendChild(div);
+    }
+  }
+
+  /* clause decoder */
+  const decoded = decode(s);
+  const bitBox = el('clausesBit');
+  const quietBox = el('clausesQuiet');
+  bitBox.innerHTML = '';
+  quietBox.innerHTML = '';
+
+  const bitten = decoded.filter((c) => c.bit);
+  el('bitLabel').textContent = bitten.length
+    ? 'Clauses that cost you money on this claim'
+    : 'No clause reduced this claim — the ones below still apply to other claims';
+
+  for (const c of decoded) {
+    const box = document.createElement('div');
+    box.className = 'clause';
+
+    const head = document.createElement('div');
+    head.className = 'clause-head';
+    const h3 = document.createElement('h3');
+    h3.textContent = c.term;
+    head.appendChild(h3);
+    if (c.bit) {
+      const cost = document.createElement('span');
+      cost.className = 'cost';
+      cost.textContent = '− ' + rupees(c.costYou);
+      head.appendChild(cost);
+    }
+    box.appendChild(head);
+
+    const says = document.createElement('blockquote');
+    says.className = 'says';
+    says.textContent = c.saysWhat;
+    box.appendChild(says);
+
+    const means = document.createElement('p');
+    means.className = 'means';
+    means.textContent = c.meansWhat;
+    box.appendChild(means);
+
+    const watch = document.createElement('p');
+    watch.className = 'watch';
+    watch.textContent = c.watchFor;
+    box.appendChild(watch);
+
+    (c.bit ? bitBox : quietBox).appendChild(box);
+  }
+}
+
+el('controls').addEventListener('input', render);
+el('controls').addEventListener('change', render);
+render();
+</script>

@@ -1,0 +1,1298 @@
+<title>What Your Policy Actually Pays</title>
+
+<style>
+  :root {
+    --ground: #f3f1f4;
+    --surface: #ffffff;
+    --surface-sunk: #faf8fb;
+    --rule: #ded7e0;
+    --rule-strong: #c2b6c7;
+
+    --ink: #211c24;
+    --ink-soft: #665c6b;
+    --ink-faint: #8f8495;
+
+    --accent: #6b2d5c;
+    --accent-quiet: #f1e4ee;
+
+    --highlight: #8a6410;
+    --highlight-quiet: #fbf0d6;
+
+    --alarm: #a32c3a;
+    --alarm-quiet: #f8e3e5;
+
+    --good: #2f6b4f;
+    --good-quiet: #deede5;
+
+    --shadow: 0 1px 2px rgba(33, 28, 36, .06), 0 10px 26px -14px rgba(33, 28, 36, .24);
+
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --doc: Georgia, "Times New Roman", "Nimbus Roman", serif;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #16121a;
+      --surface: #1f1924;
+      --surface-sunk: #191420;
+      --rule: #362c3d;
+      --rule-strong: #4b3f53;
+
+      --ink: #efe9f2;
+      --ink-soft: #a99db0;
+      --ink-faint: #857a8c;
+
+      --accent: #d89bc6;
+      --accent-quiet: #331a2d;
+
+      --highlight: #e8be5c;
+      --highlight-quiet: #3a2e12;
+
+      --alarm: #ff8a96;
+      --alarm-quiet: #3d1a20;
+
+      --good: #63c295;
+      --good-quiet: #14331f;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 26px -14px rgba(0, 0, 0, .75);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #16121a;
+    --surface: #1f1924;
+    --surface-sunk: #191420;
+    --rule: #362c3d;
+    --rule-strong: #4b3f53;
+
+    --ink: #efe9f2;
+    --ink-soft: #a99db0;
+    --ink-faint: #857a8c;
+
+    --accent: #d89bc6;
+    --accent-quiet: #331a2d;
+
+    --highlight: #e8be5c;
+    --highlight-quiet: #3a2e12;
+
+    --alarm: #ff8a96;
+    --alarm-quiet: #3d1a20;
+
+    --good: #63c295;
+    --good-quiet: #14331f;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 26px -14px rgba(0, 0, 0, .75);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 30px 20px 80px; }
+
+  .masthead { border-bottom: 1px solid var(--rule-strong); padding-bottom: 18px; margin-bottom: 26px; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 8px;
+  }
+
+  h1 {
+    font-size: clamp(29px, 4.3vw, 46px); line-height: 1.06; letter-spacing: -.02em;
+    font-weight: 700; margin: 0; text-wrap: balance; max-width: 18ch;
+  }
+
+  .standfirst { margin: 12px 0 0; color: var(--ink-soft); max-width: 64ch; }
+
+  .columns { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: start; }
+  @media (max-width: 960px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static !important; }
+  }
+
+  .rail { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 36px); overflow-y: auto; }
+  @media (max-width: 960px) { .rail { max-height: none; overflow: visible; } }
+
+  .statement { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; box-shadow: var(--shadow); }
+
+  .panel-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; border-bottom: 1px solid var(--rule); background: var(--surface-sunk);
+  }
+  .panel-head h2 {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    font-weight: 600; margin: 0; color: var(--ink-soft);
+  }
+
+  .panel-body { padding: 16px 18px; }
+  .panel-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; max-width: 68ch; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > span {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+
+  input[type="number"], input[type="date"], select {
+    font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums;
+    color: var(--ink); background: var(--surface-sunk);
+    border: 1px solid var(--rule-strong); border-radius: 2px; padding: 6px 8px;
+    width: 100%; min-width: 0;
+  }
+  input:disabled { opacity: .45; }
+  input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); grid-column: 1 / -1; }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  details.more { grid-column: 1 / -1; }
+  details.more > summary {
+    cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent); padding: 5px 0;
+  }
+  details.more[open] > summary { margin-bottom: 8px; }
+
+  /* ---- hero ---- */
+  .verdict-row { display: flex; flex-wrap: wrap; gap: 6px 30px; padding: 20px 18px 8px; }
+  .figure { display: flex; flex-direction: column; }
+  .figure .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .figure .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: clamp(20px, 3vw, 29px); font-weight: 600; letter-spacing: -.02em;
+  }
+  .figure.paid .value { color: var(--good); }
+  .figure.lost .value { color: var(--alarm); }
+
+  .bar-wrap { padding: 8px 18px 4px; }
+  svg.bar { display: block; width: 100%; height: auto; }
+  .bar-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 6px 18px 18px;
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .bar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+  .ratio-line {
+    margin: 0; padding: 14px 18px; border-top: 1px solid var(--rule);
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .ratio-line strong { color: var(--alarm); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* ---- tables ---- */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+  td.why { white-space: normal; color: var(--ink-soft); font-size: 12.5px; min-width: 260px; text-align: left; }
+  thead th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; background: var(--surface-sunk);
+  }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tr.pick td { background: var(--good-quiet); }
+  tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--good); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- waiting ---- */
+  .waits { display: flex; flex-direction: column; }
+  .wait {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px 16px; align-items: baseline;
+    padding: 11px 18px; border-bottom: 1px solid var(--rule);
+  }
+  .wait:last-child { border-bottom: 0; }
+  .wait .w-label { font-weight: 600; font-size: 14px; }
+  .wait .w-detail { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); margin-top: -6px; }
+  .wait .w-date { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-soft); }
+  .flagbox {
+    grid-column: 1 / -1; margin-top: 6px; padding: 9px 11px;
+    background: var(--highlight-quiet); border-left: 3px solid var(--highlight);
+    font-size: 12.5px; border-radius: 2px;
+  }
+
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .09em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 2px; border: 1px solid currentColor;
+  }
+  .pill.good { color: var(--good); }
+  .pill.alarm { color: var(--alarm); }
+  .pill.warn { color: var(--highlight); }
+
+  .verdict {
+    padding: 14px 18px; border-left: 3px solid var(--accent);
+    background: var(--accent-quiet); border-radius: 2px;
+  }
+  .verdict.is-alarm { border-left-color: var(--alarm); background: var(--alarm-quiet); }
+  .verdict.is-good { border-left-color: var(--good); background: var(--good-quiet); }
+  .verdict p { margin: 0; font-size: 14px; max-width: 70ch; }
+  .verdict p + p { margin-top: 7px; color: var(--ink-soft); }
+  .verdict .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+
+  /* ---- clause decoder ---- */
+  .clauses { display: flex; flex-direction: column; gap: 0; }
+  .clause { padding: 16px 18px; border-bottom: 1px solid var(--rule); }
+  .clause:last-child { border-bottom: 0; }
+  .clause-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .clause-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .cost { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--alarm); font-size: 15px; }
+
+  /* The document's own voice, set apart from ours. */
+  blockquote.says {
+    margin: 10px 0 0; padding: 10px 0 10px 14px;
+    border-left: 2px solid var(--rule-strong);
+    font-family: var(--doc); font-style: italic; font-size: 14px; line-height: 1.6;
+    color: var(--ink-soft); max-width: 72ch;
+  }
+  .means { margin: 10px 0 0; font-size: 14px; max-width: 72ch; }
+  .watch {
+    margin: 10px 0 0; padding: 10px 12px; font-size: 13px;
+    background: var(--highlight-quiet); border-left: 3px solid var(--highlight);
+    border-radius: 2px; max-width: 72ch;
+  }
+  .section-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-faint); padding: 14px 18px 2px; display: block;
+  }
+
+  .error { padding: 13px 18px; border-left: 3px solid var(--alarm); background: var(--alarm-quiet); font-size: 14px; border-radius: 2px; }
+
+  .colophon {
+    margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule);
+    font-size: 12.5px; color: var(--ink-faint); max-width: 82ch;
+  }
+  .colophon p { margin: 0 0 8px; }
+  .colophon strong { color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Indian health insurance &middot; IRDAI rules as at August 2026</p>
+    <h1>What your policy actually pays</h1>
+    <p class="standfirst">
+      The number on your certificate is a ceiling, not a payout. A handful of clauses —
+      written in language designed to be skimmed — decide what actually reaches your
+      account. Put your policy's terms and a hospital bill in, and every rupee that goes
+      missing is traced to the clause that took it.
+    </p>
+  </header>
+
+  <div class="columns">
+    <form class="rail" id="controls" autocomplete="off">
+      <section class="panel">
+        <div class="panel-head"><h2>The hospital bill</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field"><span>Room / ICU</span><input type="number" id="roomRent" value="90000" min="0" step="5000" /></label>
+            <label class="field"><span>Days admitted</span><input type="number" id="daysHospitalised" value="6" min="1" max="180" step="1" /></label>
+            <label class="field"><span>Nursing &amp; OT</span><input type="number" id="nursingAndOT" value="60000" min="0" step="5000" /></label>
+            <label class="field"><span>Doctors' fees</span><input type="number" id="professionalFees" value="120000" min="0" step="5000" /></label>
+            <label class="field"><span>Diagnostics</span><input type="number" id="diagnostics" value="45000" min="0" step="5000" /></label>
+            <label class="field"><span>Pharmacy &amp; implants</span><input type="number" id="pharmacyAndImplants" value="130000" min="0" step="5000" /></label>
+            <label class="field"><span>Consumables</span><input type="number" id="consumables" value="40000" min="0" step="5000" /></label>
+            <label class="field"><span>Other</span><input type="number" id="other" value="15000" min="0" step="5000" /></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Your policy</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field wide"><span>Sum insured (&#8377;)</span><input type="number" id="sumInsured" value="500000" min="50000" step="100000" /></label>
+            <label class="field wide">
+              <span>Room rent limit</span>
+              <select id="roomRentCapType">
+                <option value="percentOfSI" selected>% of sum insured per day</option>
+                <option value="perDay">Fixed rupees per day</option>
+                <option value="none">No room rent limit</option>
+              </select>
+            </label>
+            <label class="field"><span>Limit %</span><input type="number" id="roomRentCapPct" value="1" min="0" max="10" step="0.25" /></label>
+            <label class="field"><span>Or &#8377;/day</span><input type="number" id="roomRentCapPerDay" value="5000" min="0" step="500" /></label>
+            <label class="field"><span>Co-payment %</span><input type="number" id="copayPct" value="20" min="0" max="60" step="5" /></label>
+            <label class="field"><span>Deductible (&#8377;)</span><input type="number" id="deductible" value="0" min="0" step="25000" /></label>
+            <label class="field wide"><span>Procedure sub-limit (&#8377;, 0 = none)</span><input type="number" id="subLimit" value="0" min="0" step="50000" /></label>
+            <label class="check"><input type="checkbox" id="consumablesCovered" /> Consumables rider held</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Timing</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field"><span>Policy bought</span><input type="date" id="policyStartDate" value="2024-04-01" /></label>
+            <label class="field"><span>Today</span><input type="date" id="asOfDate" value="2026-08-17" /></label>
+            <label class="field wide">
+              <span>Claiming for</span>
+              <select id="conditionType">
+                <option value="illness">A new illness</option>
+                <option value="accident">An accident</option>
+                <option value="specific">A listed illness (cataract, hernia...)</option>
+                <option value="ped" selected>Something I had before</option>
+              </select>
+            </label>
+            <details class="more">
+              <summary>Waiting periods in your wording</summary>
+              <div class="fields">
+                <label class="field"><span>PED months</span><input type="number" id="pedMonths" value="48" min="0" max="60" step="6" /></label>
+                <label class="field"><span>Listed illness months</span><input type="number" id="specificDiseaseMonths" value="24" min="0" max="48" step="6" /></label>
+                <label class="check"><input type="checkbox" id="hasMaternityCover" /> Maternity cover held</label>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <div class="statement">
+      <div id="errorBox"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>The settlement</h2>
+          <span class="pill" id="ratioPill">&nbsp;</span>
+        </div>
+        <div class="verdict-row">
+          <div class="figure">
+            <span class="label">You believe you're covered for</span>
+            <span class="value" id="fCover">&mdash;</span>
+          </div>
+          <div class="figure paid">
+            <span class="label">The insurer would pay</span>
+            <span class="value" id="fPaid">&mdash;</span>
+          </div>
+          <div class="figure lost">
+            <span class="label">You would pay</span>
+            <span class="value" id="fLost">&mdash;</span>
+          </div>
+        </div>
+        <div class="bar-wrap"><div id="bar"></div></div>
+        <div class="bar-legend" id="barLegend"></div>
+        <p class="ratio-line" id="ratioLine">&nbsp;</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Where the rest of it went</h2></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Clause</th><th>Took</th><th>Why</th></tr>
+            </thead>
+            <tbody id="lossRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>What one change would have helped most</h2></div>
+        <div class="panel-body">
+          <p class="panel-note">
+            Each row re-runs the whole settlement with exactly one term changed, so the
+            figures are comparable and none of them double-count.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>Change</th><th>Recovers</th><th>New payout</th><th>Bill met</th></tr>
+              </thead>
+              <tbody id="fixRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>When are you actually covered?</h2></div>
+        <div class="stack" style="padding-bottom: 0;">
+          <div class="verdict" id="outlookVerdict">
+            <p id="outlookHeadline">&mdash;</p>
+            <p id="outlookDetail">&nbsp;</p>
+          </div>
+        </div>
+        <div class="waits" id="waits"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>The clauses, decoded</h2></div>
+        <span class="section-label" id="bitLabel">Clauses that cost you money on this claim</span>
+        <div class="clauses" id="clausesBit"></div>
+        <span class="section-label">Clauses that didn't bite this time &mdash; but would on a different claim</span>
+        <div class="clauses" id="clausesQuiet"></div>
+      </section>
+
+      <div class="colophon">
+        <p>
+          <strong>What this is.</strong> A calculator, not a document reader. It does not
+          open your policy or guess at your cover — you supply the structural terms, and it
+          computes the arithmetic those terms imply on the bill you enter. Wordings vary
+          between insurers; check the figures against your own schedule before relying on them.
+        </p>
+        <p>
+          <strong>Rules applied.</strong> Proportionate deduction is applied only to Associated
+          Medical Expenses — room, nursing, operation theatre and the fees of the surgeon,
+          anaesthetist and consultants. IRDAI bars pharmacy, implants, medical devices and
+          diagnostics from that definition, so those heads are paid in full whatever room you
+          took. Order of settlement: non-payables, then proportionate deduction, then any
+          procedure sub-limit, then the deductible, then co-payment, then the sum insured
+          ceiling. Pre-existing disease waiting is capped at 36 months and the moratorium at
+          60 months, per the IRDAI (Insurance Products) Regulations 2024 and the Master
+          Circular of 29 May 2024.
+        </p>
+        <p>
+          <strong>Limits.</strong> Some insurers apply co-payment before the deductible, or
+          exclude ICU charges from Associated Medical Expenses; both change the result.
+          Restore and no-claim-bonus benefits are not modelled. This is not insurance advice.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- src/claim.js ---------- */
+// The claim settlement waterfall for an Indian indemnity health policy.
+//
+// This module does not read your policy document and does not guess at your
+// cover. You supply the structural terms; it computes the arithmetic those
+// terms imply on a given hospital bill. Every rupee that fails to reach you is
+// attributed to the clause that took it, and those attributions sum exactly to
+// the shortfall.
+//
+// Verified 2026-08:
+//  - Proportionate deduction applies ONLY to "Associated Medical Expenses"
+//    (room, nursing, operation theatre, and the fees of the surgeon,
+//    anaesthetist, consultants and medical practitioners). IRDAI bars insurers
+//    from including pharmacy, implants, medical devices and diagnostics in AME,
+//    so a large slice of a real bill is paid in full regardless of your room.
+//  - Consumables (gloves, syringes, PPE, and the rest of the standardised
+//    non-payable annexure) are excluded unless a consumables rider is held, and
+//    run to roughly 5-15% of a hospital bill.
+
+/** Heads of a hospital bill, split the way a claim is actually assessed. */
+const BILL_HEADS = [
+  { key: 'roomRent', label: 'Room / ICU charges', ame: true },
+  { key: 'nursingAndOT', label: 'Nursing & operation theatre', ame: true },
+  { key: 'professionalFees', label: 'Surgeon, anaesthetist, consultants', ame: true },
+  { key: 'diagnostics', label: 'Diagnostics & investigations', ame: false },
+  { key: 'pharmacyAndImplants', label: 'Pharmacy, implants & devices', ame: false },
+  { key: 'other', label: 'Ambulance & other admissible', ame: false },
+  { key: 'consumables', label: 'Consumables & non-payable items', ame: false, nonPayable: true },
+];
+
+const DEFAULT_BILL = {
+  roomRent: 90000,
+  nursingAndOT: 60000,
+  professionalFees: 120000,
+  diagnostics: 45000,
+  pharmacyAndImplants: 130000,
+  other: 15000,
+  consumables: 40000,
+};
+
+const DEFAULT_POLICY = {
+  sumInsured: 500000,
+  roomRentCapType: 'percentOfSI', // 'none' | 'percentOfSI' | 'perDay'
+  roomRentCapPct: 1,
+  roomRentCapPerDay: 5000,
+  daysHospitalised: 6,
+  subLimit: 0, // procedure cap; 0 means none
+  deductible: 0,
+  copayPct: 20,
+  consumablesCovered: false,
+};
+
+const sum = (obj, keys) => keys.reduce((t, k) => t + (Number(obj[k]) || 0), 0);
+
+const AME_KEYS = BILL_HEADS.filter((h) => h.ame).map((h) => h.key);
+const NON_AME_PAYABLE_KEYS = BILL_HEADS.filter((h) => !h.ame && !h.nonPayable).map((h) => h.key);
+
+/** Room rent you are entitled to per day, and whether a cap applies at all. */
+function roomEligibility(policy) {
+  if (policy.roomRentCapType === 'none') return { capPerDay: null, basis: 'no room rent cap' };
+  if (policy.roomRentCapType === 'perDay') {
+    return {
+      capPerDay: Math.max(0, policy.roomRentCapPerDay || 0),
+      basis: 'fixed daily limit',
+    };
+  }
+  const cap = (policy.sumInsured * (policy.roomRentCapPct || 0)) / 100;
+  return { capPerDay: Math.max(0, cap), basis: `${policy.roomRentCapPct}% of sum insured per day` };
+}
+
+/**
+ * Settle a claim.
+ *
+ * Order matters and is stated rather than assumed: non-payables come out first,
+ * then the proportionate deduction on AME, then any procedure sub-limit, then
+ * the deductible, then co-payment on what survives, and finally the sum insured
+ * ceiling.
+ */
+function settle(bill = DEFAULT_BILL, policy = DEFAULT_POLICY) {
+  const totalBill = BILL_HEADS.reduce((t, h) => t + (Number(bill[h.key]) || 0), 0);
+
+  const ame = sum(bill, AME_KEYS);
+  const nonAmePayable = sum(bill, NON_AME_PAYABLE_KEYS);
+  const consumables = Number(bill.consumables) || 0;
+
+  // 1. Non-payable items never enter the claim unless a rider covers them.
+  const consumablesAllowed = policy.consumablesCovered ? consumables : 0;
+  const lossNonPayable = consumables - consumablesAllowed;
+
+  // 2. Proportionate deduction — AME only.
+  const days = Math.max(1, policy.daysHospitalised || 1);
+  const { capPerDay, basis } = roomEligibility(policy);
+  const actualRoomPerDay = (Number(bill.roomRent) || 0) / days;
+  const exceedsCap = capPerDay != null && capPerDay > 0 && actualRoomPerDay > capPerDay;
+  const ratio = exceedsCap ? capPerDay / actualRoomPerDay : 1;
+
+  const ameAllowed = ame * ratio;
+  const lossProportionate = ame - ameAllowed;
+
+  // 3. Procedure sub-limit.
+  const admissibleBeforeSubLimit = ameAllowed + nonAmePayable + consumablesAllowed;
+  const admissible = policy.subLimit > 0
+    ? Math.min(admissibleBeforeSubLimit, policy.subLimit)
+    : admissibleBeforeSubLimit;
+  const lossSubLimit = admissibleBeforeSubLimit - admissible;
+
+  // 4. Deductible.
+  const afterDeductible = Math.max(0, admissible - (policy.deductible || 0));
+  const lossDeductible = admissible - afterDeductible;
+
+  // 5. Co-payment on what is left.
+  const lossCopay = afterDeductible * ((policy.copayPct || 0) / 100);
+  const beforeSumInsuredCap = afterDeductible - lossCopay;
+
+  // 6. Sum insured ceiling.
+  const payable = Math.min(beforeSumInsuredCap, policy.sumInsured);
+  const lossSumInsured = beforeSumInsuredCap - payable;
+
+  const outOfPocket = totalBill - payable;
+
+  const losses = [
+    { key: 'nonPayable', label: 'Consumables & non-payable items', amount: lossNonPayable,
+      because: 'On the standardised non-payable list, and no consumables rider is held.' },
+    { key: 'proportionate', label: 'Proportionate deduction', amount: lossProportionate,
+      because: exceedsCap
+        ? `Room cost ₹${Math.round(actualRoomPerDay)}/day against an eligibility of ₹${Math.round(capPerDay)}/day (${basis}), so associated medical expenses are paid at ${(ratio * 100).toFixed(0)}%.`
+        : 'Room was within eligibility, so nothing was deducted.' },
+    { key: 'subLimit', label: 'Procedure sub-limit', amount: lossSubLimit,
+      because: policy.subLimit > 0 ? `The claim was capped at the ₹${policy.subLimit.toLocaleString('en-IN')} sub-limit for this procedure.` : 'No sub-limit applies.' },
+    { key: 'deductible', label: 'Deductible', amount: lossDeductible,
+      because: 'Borne by you before the policy responds.' },
+    { key: 'copay', label: 'Co-payment', amount: lossCopay,
+      because: `${policy.copayPct || 0}% of the admissible amount is your share under the policy.` },
+    { key: 'sumInsured', label: 'Above the sum insured', amount: lossSumInsured,
+      because: 'The claim exceeded the cover you bought.' },
+  ].filter((l) => l.amount > 0.005).sort((a, b) => b.amount - a.amount);
+
+  return {
+    bill,
+    policy,
+    totalBill,
+    ame,
+    nonAmePayable,
+    consumables,
+    capPerDay,
+    capBasis: basis,
+    actualRoomPerDay,
+    exceedsCap,
+    ratio,
+    admissibleBeforeSubLimit,
+    admissible,
+    afterDeductible,
+    beforeSumInsuredCap,
+    payable,
+    outOfPocket,
+    // What fraction of the bill the policy actually met.
+    settlementRatio: totalBill > 0 ? payable / totalBill : 0,
+    losses,
+    totalLoss: outOfPocket,
+  };
+}
+
+/**
+ * The honest question a policyholder wants answered: which single change to my
+ * policy would have recovered the most money on this bill?
+ *
+ * Each candidate re-runs the whole waterfall with exactly one term neutralised,
+ * so the figures are comparable and none of them double-count.
+ */
+function improvements(bill = DEFAULT_BILL, policy = DEFAULT_POLICY) {
+  const base = settle(bill, policy);
+
+  const candidates = [
+    { key: 'noRoomCap', label: 'A policy with no room rent cap',
+      change: { roomRentCapType: 'none' },
+      applicable: base.exceedsCap },
+    { key: 'consumables', label: 'Adding a consumables rider',
+      change: { consumablesCovered: true },
+      applicable: !policy.consumablesCovered && (Number(bill.consumables) || 0) > 0 },
+    { key: 'noCopay', label: 'A policy with no co-payment',
+      change: { copayPct: 0 },
+      applicable: (policy.copayPct || 0) > 0 },
+    { key: 'noSubLimit', label: 'A policy with no procedure sub-limit',
+      change: { subLimit: 0 },
+      applicable: (policy.subLimit || 0) > 0 },
+    { key: 'noDeductible', label: 'A policy with no deductible',
+      change: { deductible: 0 },
+      applicable: (policy.deductible || 0) > 0 },
+    { key: 'biggerCover', label: 'A larger sum insured',
+      change: { sumInsured: Math.max(policy.sumInsured, Math.ceil(base.totalBill / 100000) * 100000) },
+      applicable: base.beforeSumInsuredCap > policy.sumInsured },
+  ];
+
+  const rows = candidates
+    .filter((c) => c.applicable)
+    .map((c) => {
+      const improved = settle(bill, { ...policy, ...c.change });
+      return {
+        key: c.key,
+        label: c.label,
+        recovers: improved.payable - base.payable,
+        newPayable: improved.payable,
+        newSettlementRatio: improved.settlementRatio,
+      };
+    })
+    .filter((r) => r.recovers > 0.005)
+    .sort((a, b) => b.recovers - a.recovers);
+
+  return { base, rows, best: rows[0] ?? null };
+}
+
+/**
+ * The sentence people think they bought, against the one they did.
+ * Returns the sum insured you would have needed for this bill to be met in full.
+ */
+function coverGap(bill = DEFAULT_BILL, policy = DEFAULT_POLICY) {
+  const base = settle(bill, policy);
+  const perfect = settle(bill, {
+    ...policy,
+    roomRentCapType: 'none',
+    copayPct: 0,
+    deductible: 0,
+    subLimit: 0,
+    consumablesCovered: true,
+    sumInsured: Math.max(policy.sumInsured, base.totalBill),
+  });
+  return {
+    believedCover: policy.sumInsured,
+    actualPayout: base.payable,
+    fullCoverPayout: perfect.payable,
+    // How much of the headline number survived contact with the clauses.
+    effectiveCoverPct: policy.sumInsured > 0 ? (base.payable / policy.sumInsured) * 100 : 0,
+  };
+}
+
+/* ---------- src/waiting.js ---------- */
+// Waiting periods and the moratorium.
+//
+// Verified 2026-08:
+//  - IRDAI (Insurance Products) Regulations 2024, in force 1 April 2024, cap the
+//    pre-existing disease waiting period at 36 months, down from 48.
+//  - The Master Circular of 29 May 2024 cut the moratorium from 96 months to 60.
+//    After 60 months of continuous cover an insurer cannot repudiate a claim for
+//    non-disclosure or misrepresentation, except on proven fraud.
+//  - Those are two different protections. The moratorium does NOT shorten a
+//    waiting period that has not yet run, and it does not override an exclusion.
+//    Conflating them is the single most common misreading of the 2024 rules.
+
+const IRDAI_LIMITS = {
+  initialWaitingDays: 30,
+  pedMaxMonths: 36,
+  moratoriumMonths: 60,
+  effectiveFrom: '2024-04-01',
+};
+
+function toDate(value) {
+  if (value instanceof Date) {
+    return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+  }
+  const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function isoDate(date) {
+  return toDate(date).toISOString().slice(0, 10);
+}
+
+function daysBetween(from, to) {
+  return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86400000);
+}
+
+function addDays(date, days) {
+  const out = new Date(toDate(date).getTime());
+  out.setUTCDate(out.getUTCDate() + days);
+  return out;
+}
+
+/** Month arithmetic that does not overflow: 31 Jan + 1 month is 28/29 Feb. */
+function addMonths(date, months) {
+  const d = toDate(date);
+  const day = d.getUTCDate();
+  const anchor = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
+  const lastDayOfTarget = new Date(
+    Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  anchor.setUTCDate(Math.min(day, lastDayOfTarget));
+  return anchor;
+}
+
+/**
+ * When each waiting period actually ends.
+ *
+ * A PED waiting period longer than 36 months is flagged rather than silently
+ * accepted — since 1 April 2024 it cannot lawfully be imposed, and a policy
+ * document still stating 48 months is worth querying with the insurer.
+ */
+function waitingTimeline({
+  policyStartDate,
+  asOfDate,
+  initialWaitingDays = IRDAI_LIMITS.initialWaitingDays,
+  specificDiseaseMonths = 24,
+  pedMonths = 36,
+  maternityMonths = 24,
+  hasMaternityCover = false,
+}) {
+  const cappedPed = Math.min(pedMonths, IRDAI_LIMITS.pedMaxMonths);
+  const pedExceedsCap = pedMonths > IRDAI_LIMITS.pedMaxMonths;
+
+  const entries = [
+    {
+      key: 'initial',
+      label: 'Initial waiting period',
+      detail: 'Nothing but accidental injury is covered.',
+      availableFrom: addDays(policyStartDate, initialWaitingDays),
+      term: `${initialWaitingDays} days`,
+    },
+    {
+      key: 'specific',
+      label: 'Specific illnesses',
+      detail: 'Cataract, hernia, piles, knee replacement and similar listed conditions.',
+      availableFrom: addMonths(policyStartDate, specificDiseaseMonths),
+      term: `${specificDiseaseMonths} months`,
+    },
+    {
+      key: 'ped',
+      label: 'Pre-existing diseases',
+      detail: 'Anything you had, or were treated for, before the policy began.',
+      availableFrom: addMonths(policyStartDate, cappedPed),
+      term: `${cappedPed} months`,
+      flag: pedExceedsCap
+        ? `Your policy states ${pedMonths} months. Since 1 April 2024 the cap is ${IRDAI_LIMITS.pedMaxMonths} months — worth querying with your insurer.`
+        : null,
+    },
+  ];
+
+  if (hasMaternityCover) {
+    entries.push({
+      key: 'maternity',
+      label: 'Maternity',
+      detail: 'Childbirth and related claims.',
+      availableFrom: addMonths(policyStartDate, maternityMonths),
+      term: `${maternityMonths} months`,
+    });
+  }
+
+  return entries.map((e) => {
+    const daysRemaining = daysBetween(asOfDate, e.availableFrom);
+    return {
+      ...e,
+      availableFromIso: isoDate(e.availableFrom),
+      cleared: daysRemaining <= 0,
+      daysRemaining: Math.max(0, daysRemaining),
+    };
+  });
+}
+
+/**
+ * The moratorium, and what it does not do.
+ *
+ * After 60 months of continuous cover the insurer loses the right to contest a
+ * claim on grounds of non-disclosure or misrepresentation. It does not turn an
+ * excluded treatment into a covered one, and it does not end an unexpired
+ * waiting period.
+ */
+function moratoriumStatus({ policyStartDate, asOfDate }) {
+  const availableFrom = addMonths(policyStartDate, IRDAI_LIMITS.moratoriumMonths);
+  const daysRemaining = daysBetween(asOfDate, availableFrom);
+  return {
+    months: IRDAI_LIMITS.moratoriumMonths,
+    availableFrom,
+    availableFromIso: isoDate(availableFrom),
+    cleared: daysRemaining <= 0,
+    daysRemaining: Math.max(0, daysRemaining),
+    protects: 'The insurer can no longer reject a claim by arguing you failed to disclose something, unless it proves fraud.',
+    doesNotProtect: 'It does not cover an excluded treatment, and it does not end a waiting period that is still running.',
+  };
+}
+
+/** Would a claim for this kind of condition be paid today? */
+function claimOutlook({ conditionType = 'illness', policyStartDate, asOfDate, ...rest }) {
+  const timeline = waitingTimeline({ policyStartDate, asOfDate, ...rest });
+  const byKey = Object.fromEntries(timeline.map((t) => [t.key, t]));
+
+  const gates = { accident: [], illness: ['initial'], specific: ['initial', 'specific'], ped: ['initial', 'ped'], maternity: ['initial', 'maternity'] };
+  const relevant = (gates[conditionType] || ['initial']).map((k) => byKey[k]).filter(Boolean);
+  const blocking = relevant.filter((t) => !t.cleared);
+
+  return {
+    conditionType,
+    covered: blocking.length === 0,
+    blocking,
+    clearsOn: blocking.length
+      ? blocking.reduce((latest, t) => (t.daysRemaining > latest.daysRemaining ? t : latest)).availableFromIso
+      : null,
+    timeline,
+  };
+}
+
+/* ---------- src/clauses.js ---------- */
+// The clauses that actually decide claims, in the language they are written in
+// and the language they mean.
+//
+// This is deliberately a short list. A policy wording runs to forty pages, but
+// the overwhelming majority of Indian indemnity claims are shaped by these ten
+// terms. Each one is tied to a figure the settlement engine computes, so the
+// explanation carries a rupee amount from the reader's own numbers rather than
+// a worked example about somebody else.
+
+const CLAUSES = [
+  {
+    key: 'proportionate',
+    term: 'Proportionate deduction',
+    lossKey: 'proportionate',
+    saysWhat:
+      '"If the Insured Person is admitted in a room category higher than the eligible category, the Associated Medical Expenses shall be payable in the same proportion as the eligible room rent bears to the actual room rent."',
+    meansWhat:
+      'Take a room dearer than your entitlement and the insurer does not merely cap the room — it pays the same reduced percentage of the nursing, theatre and doctors’ fees as well.',
+    watchFor:
+      'It cannot touch pharmacy, implants, medical devices or diagnostics: IRDAI bars those from the definition of Associated Medical Expenses. Anyone telling you the whole bill is cut proportionately is wrong.',
+  },
+  {
+    key: 'roomCap',
+    term: 'Room rent limit / eligibility',
+    lossKey: null,
+    saysWhat:
+      '"Room rent up to 1% of the Sum Insured per day, and ICU charges up to 2% of the Sum Insured per day."',
+    meansWhat:
+      'On a ₹5 lakh policy that is ₹5,000 a day. A private room in a metro hospital routinely costs more, and the moment it does, the clause above engages.',
+    watchFor:
+      'This single line does more damage to Indian claims than any exclusion. It is the first thing to check, and the first thing worth paying more premium to remove.',
+  },
+  {
+    key: 'copay',
+    term: 'Co-payment',
+    lossKey: 'copay',
+    saysWhat:
+      '"The Insured Person shall bear a co-payment of 20% of each and every admissible claim."',
+    meansWhat:
+      'A fixed share of every claim is yours, forever, no matter how large the claim or how long you have held the policy.',
+    watchFor:
+      'It is applied after the deductions above, not to the original bill — which makes it easy to underestimate. Zone-based and senior-citizen co-pays often stack on top.',
+  },
+  {
+    key: 'subLimit',
+    term: 'Sub-limit',
+    lossKey: 'subLimit',
+    saysWhat:
+      '"Payment for the listed procedure shall not exceed the limit specified in the Schedule, irrespective of the Sum Insured."',
+    meansWhat:
+      'Certain procedures — cataract, knee replacement, and similar — carry their own ceiling. Your ₹10 lakh cover is irrelevant if the procedure is capped at ₹1.5 lakh.',
+    watchFor:
+      'Sub-limits are listed in the Schedule, not the wording, so they are easy to miss when comparing quotes.',
+  },
+  {
+    key: 'nonPayable',
+    term: 'Non-payable items / consumables',
+    lossKey: 'nonPayable',
+    saysWhat:
+      '"Expenses on items listed in the Annexure of Non-Medical Items are not payable."',
+    meansWhat:
+      'Gloves, syringes, masks, PPE, cotton, and a long standardised list are excluded. On a large surgery this is commonly 5–15% of the bill.',
+    watchFor:
+      'A consumables rider typically adds around 8–10% to the premium and removes what is often the single largest deduction in a claim.',
+  },
+  {
+    key: 'deductible',
+    term: 'Deductible',
+    lossKey: 'deductible',
+    saysWhat:
+      '"The Company shall not be liable for the amount of the Deductible stated in the Schedule in respect of each claim."',
+    meansWhat: 'A fixed first slice of every claim is yours before the policy responds at all.',
+    watchFor:
+      'Common in top-up and super top-up plans, where a low premium is bought with a high deductible. That is a fair trade only if you know it is there.',
+  },
+  {
+    key: 'sumInsured',
+    term: 'Sum insured',
+    lossKey: 'sumInsured',
+    saysWhat: '"The maximum liability of the Company in respect of the Policy Period."',
+    meansWhat:
+      'The ceiling — not the payout. The number on the certificate is what the policy will never exceed, not what it will pay.',
+    watchFor:
+      'Restore or refill benefits usually apply only to a different illness, or only once the sum insured is fully exhausted. Read which.',
+  },
+  {
+    key: 'ped',
+    term: 'Pre-existing disease',
+    lossKey: null,
+    saysWhat:
+      '"Expenses related to the treatment of a Pre-Existing Disease and its direct complications shall be excluded until the expiry of the stated months of continuous coverage."',
+    meansWhat:
+      'Anything you had, or were treated for, before the policy started is excluded until that clock runs out.',
+    watchFor:
+      'Since 1 April 2024 this cannot exceed 36 months. A wording still saying 48 months is worth raising with your insurer.',
+  },
+  {
+    key: 'specific',
+    term: 'Specific illness waiting period',
+    lossKey: null,
+    saysWhat:
+      '"Expenses related to the treatment of the listed conditions shall be excluded until the expiry of 24 months of continuous coverage."',
+    meansWhat:
+      'A named list — cataract, hernia, piles, knee replacement, and others — is excluded for the first two years even if you have never had the condition.',
+    watchFor:
+      'This applies to healthy buyers too. It is not the same clause as pre-existing disease, and the two run separately.',
+  },
+  {
+    key: 'moratorium',
+    term: 'Moratorium period',
+    lossKey: null,
+    saysWhat:
+      '"After sixty months of continuous coverage, no policy shall be contestable on grounds of non-disclosure or misrepresentation, except on grounds of established fraud."',
+    meansWhat:
+      'Once five years are up, the insurer can no longer reject a claim by arguing you failed to mention something when you bought the policy.',
+    watchFor:
+      'It is not blanket cover. Exclusions still apply, and an unexpired waiting period still runs. This is the most misread of the 2024 changes.',
+  },
+];
+
+/**
+ * Bind the clause list to a settled claim, so each explanation carries the
+ * reader's own number and the list can be ordered by what actually cost them.
+ */
+function decode(settlement) {
+  const byKey = Object.fromEntries((settlement?.losses ?? []).map((l) => [l.key, l.amount]));
+  return CLAUSES.map((clause) => ({
+    ...clause,
+    costYou: clause.lossKey ? byKey[clause.lossKey] ?? 0 : null,
+    bit: clause.lossKey ? (byKey[clause.lossKey] ?? 0) > 0 : false,
+  })).sort((a, b) => (b.costYou ?? -1) - (a.costYou ?? -1));
+}
+
+/* ---------- presentation ---------- */
+
+const el = (id) => document.getElementById(id);
+const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function short(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+  if (abs >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+  return rupees(n);
+}
+
+function cell(text, cls) {
+  const td = document.createElement('td');
+  if (cls) td.className = cls;
+  td.textContent = text;
+  return td;
+}
+
+function row(tbody, cells, cls) {
+  const tr = document.createElement('tr');
+  if (cls) tr.className = cls;
+  cells.forEach(([text, c]) => tr.appendChild(cell(text, c)));
+  tbody.appendChild(tr);
+  return tr;
+}
+
+/* ---------- the stacked bar ---------- */
+
+const LOSS_OPACITY = [1, 0.76, 0.56, 0.42, 0.32, 0.24];
+
+function drawBar(s) {
+  const W = 720, H = 62, barY = 6, barH = 34;
+  if (!(s.totalBill > 0)) { el('bar').innerHTML = ''; el('barLegend').innerHTML = ''; return; }
+
+  const scale = (v) => (v / s.totalBill) * W;
+  const parts = [];
+  const legend = [];
+  let x = 0;
+
+  const paidW = scale(s.payable);
+  parts.push(`<rect x="0" y="${barY}" width="${paidW.toFixed(2)}" height="${barH}" fill="var(--good)" />`);
+  if (paidW > 74) {
+    parts.push(`<text x="${(paidW / 2).toFixed(1)}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--surface)">${short(s.payable)}</text>`);
+  }
+  legend.push({ colour: 'var(--good)', opacity: 1, label: `Paid by insurer · ${short(s.payable)}` });
+  x = paidW;
+
+  s.losses.forEach((l, i) => {
+    const w = scale(l.amount);
+    const opacity = LOSS_OPACITY[Math.min(i, LOSS_OPACITY.length - 1)];
+    parts.push(`<rect x="${x.toFixed(2)}" y="${barY}" width="${w.toFixed(2)}" height="${barH}" fill="var(--alarm)" opacity="${opacity}" />`);
+    if (w > 74) {
+      parts.push(`<text x="${(x + w / 2).toFixed(1)}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="600" fill="var(--surface)">${short(l.amount)}</text>`);
+    }
+    legend.push({ colour: 'var(--alarm)', opacity, label: `${l.label} · ${short(l.amount)}` });
+    x += w;
+  });
+
+  parts.push(`<rect x="0" y="${barY}" width="${W}" height="${barH}" fill="none" stroke="var(--rule-strong)" stroke-width="1" />`);
+  parts.push(`<text x="0" y="${barY + barH + 15}" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">₹0</text>`);
+  parts.push(`<text x="${W}" y="${barY + barH + 15}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">${short(s.totalBill)} billed</text>`);
+
+  el('bar').innerHTML =
+    `<svg class="bar" viewBox="0 0 ${W} ${H}" role="img" aria-label="The hospital bill split into the amount the insurer pays and the amount each clause deducts">${parts.join('')}</svg>`;
+
+  el('barLegend').innerHTML = legend
+    .map((l) => `<span><i class="sw" style="background: ${l.colour}; opacity: ${l.opacity}"></i>${l.label}</span>`)
+    .join('');
+}
+
+/* ---------- inputs ---------- */
+
+const num = (id) => {
+  const v = parseFloat(el(id).value);
+  return Number.isFinite(v) ? v : 0;
+};
+
+function readBill() {
+  return {
+    roomRent: num('roomRent'),
+    nursingAndOT: num('nursingAndOT'),
+    professionalFees: num('professionalFees'),
+    diagnostics: num('diagnostics'),
+    pharmacyAndImplants: num('pharmacyAndImplants'),
+    other: num('other'),
+    consumables: num('consumables'),
+  };
+}
+
+function readPolicy() {
+  return {
+    sumInsured: num('sumInsured'),
+    roomRentCapType: el('roomRentCapType').value,
+    roomRentCapPct: num('roomRentCapPct'),
+    roomRentCapPerDay: num('roomRentCapPerDay'),
+    daysHospitalised: Math.max(1, num('daysHospitalised')),
+    subLimit: num('subLimit'),
+    deductible: num('deductible'),
+    copayPct: num('copayPct'),
+    consumablesCovered: el('consumablesCovered').checked,
+  };
+}
+
+/* ---------- render ---------- */
+
+function render() {
+  const bill = readBill();
+  const policy = readPolicy();
+
+  // Only the relevant room-limit field stays live.
+  el('roomRentCapPct').disabled = policy.roomRentCapType !== 'percentOfSI';
+  el('roomRentCapPerDay').disabled = policy.roomRentCapType !== 'perDay';
+
+  const total = Object.values(bill).reduce((t, v) => t + v, 0);
+  if (!(total > 0)) {
+    el('errorBox').innerHTML = '<div class="error">Enter at least one line of the hospital bill.</div>';
+    return;
+  }
+  if (!(policy.sumInsured > 0)) {
+    el('errorBox').innerHTML = '<div class="error">Enter the sum insured shown on your policy certificate.</div>';
+    return;
+  }
+  el('errorBox').innerHTML = '';
+
+  const s = settle(bill, policy);
+
+  /* hero */
+  el('fCover').textContent = short(policy.sumInsured);
+  el('fPaid').textContent = short(s.payable);
+  el('fLost').textContent = short(s.outOfPocket);
+
+  const pct = s.settlementRatio * 100;
+  el('ratioPill').textContent = pct.toFixed(0) + '% of the bill met';
+  el('ratioPill').className = 'pill ' + (pct >= 80 ? 'good' : pct >= 60 ? 'warn' : 'alarm');
+
+  drawBar(s);
+
+  el('ratioLine').innerHTML = s.exceedsCap
+    ? `You took a room at <strong>${rupees(s.actualRoomPerDay)}</strong> a day against an entitlement of ` +
+      `<strong>${rupees(s.capPerDay)}</strong> (${s.capBasis}). That single fact means room, nursing, ` +
+      `theatre and doctors' fees are all paid at <strong>${(s.ratio * 100).toFixed(0)}%</strong> — though ` +
+      `pharmacy, implants and diagnostics of ${short(s.nonAmePayable)} are paid in full, because IRDAI ` +
+      `bars them from the definition of Associated Medical Expenses.`
+    : `Your room was within eligibility, so no proportionate deduction applies. ` +
+      `Of ${short(s.totalBill)} billed, ${short(s.payable)} is met by the policy.`;
+
+  /* losses */
+  const lBody = el('lossRows');
+  lBody.innerHTML = '';
+  if (!s.losses.length) {
+    row(lBody, [['Nothing — the policy met the bill in full.', ''], ['—', 'num'], ['', 'why']]);
+  } else {
+    for (const l of s.losses) {
+      row(lBody, [[l.label, ''], [rupees(l.amount), 'num'], [l.because, 'why']]);
+    }
+  }
+
+  /* fixes */
+  const imp = improvements(bill, policy);
+  const fBody = el('fixRows');
+  fBody.innerHTML = '';
+  if (!imp.rows.length) {
+    row(fBody, [['Nothing left to fix on this claim.', ''], ['—', 'num'], ['—', 'num'], ['—', 'num']]);
+  } else {
+    for (const r of imp.rows) {
+      row(fBody, [
+        [r.label, ''],
+        [rupees(r.recovers), 'num'],
+        [short(r.newPayable), 'num'],
+        [(r.newSettlementRatio * 100).toFixed(0) + '%', 'num'],
+      ], r === imp.best ? 'pick' : '');
+    }
+  }
+
+  /* waiting periods */
+  const policyStartDate = el('policyStartDate').value;
+  const asOfDate = el('asOfDate').value;
+  const conditionType = el('conditionType').value;
+
+  if (policyStartDate && asOfDate && daysBetween(policyStartDate, asOfDate) >= 0) {
+    const waitOpts = {
+      policyStartDate,
+      asOfDate,
+      pedMonths: num('pedMonths'),
+      specificDiseaseMonths: num('specificDiseaseMonths'),
+      hasMaternityCover: el('hasMaternityCover').checked,
+    };
+    const outlook = claimOutlook({ ...waitOpts, conditionType });
+    const mor = moratoriumStatus({ policyStartDate, asOfDate });
+
+    el('outlookVerdict').className = 'verdict ' + (outlook.covered ? 'is-good' : 'is-alarm');
+    el('outlookHeadline').innerHTML = outlook.covered
+      ? 'A claim of this kind would <span class="big">clear the waiting periods</span> today.'
+      : `A claim of this kind would be <span class="big">refused today</span>, and stays refused until ` +
+        `<span class="big">${outlook.clearsOn}</span>.`;
+    el('outlookDetail').textContent = mor.cleared
+      ? `You are past the ${mor.months}-month moratorium. ${mor.protects} ${mor.doesNotProtect}`
+      : `The ${mor.months}-month moratorium ends on ${mor.availableFromIso}, in ${mor.daysRemaining} days. ${mor.doesNotProtect}`;
+
+    const wBox = el('waits');
+    wBox.innerHTML = '';
+    const rows = outlook.timeline.concat([{
+      key: 'moratorium',
+      label: 'Moratorium',
+      detail: mor.protects,
+      availableFromIso: mor.availableFromIso,
+      cleared: mor.cleared,
+      daysRemaining: mor.daysRemaining,
+      term: `${mor.months} months`,
+      flag: null,
+    }]);
+
+    for (const w of rows) {
+      const div = document.createElement('div');
+      div.className = 'wait';
+
+      const label = document.createElement('span');
+      label.className = 'w-label';
+      label.textContent = w.label + ' (' + w.term + ')';
+
+      const date = document.createElement('span');
+      date.className = 'w-date';
+      date.textContent = w.availableFromIso;
+
+      const state = document.createElement('span');
+      state.className = 'pill ' + (w.cleared ? 'good' : 'alarm');
+      state.textContent = w.cleared ? 'cleared' : w.daysRemaining + ' days to go';
+
+      const detail = document.createElement('span');
+      detail.className = 'w-detail';
+      detail.textContent = w.detail;
+
+      div.appendChild(label); div.appendChild(date); div.appendChild(state); div.appendChild(detail);
+
+      if (w.flag) {
+        const flag = document.createElement('span');
+        flag.className = 'flagbox';
+        flag.textContent = w.flag;
+        div.appendChild(flag);
+      }
+      wBox.appendChild(div);
+    }
+  }
+
+  /* clause decoder */
+  const decoded = decode(s);
+  const bitBox = el('clausesBit');
+  const quietBox = el('clausesQuiet');
+  bitBox.innerHTML = '';
+  quietBox.innerHTML = '';
+
+  const bitten = decoded.filter((c) => c.bit);
+  el('bitLabel').textContent = bitten.length
+    ? 'Clauses that cost you money on this claim'
+    : 'No clause reduced this claim — the ones below still apply to other claims';
+
+  for (const c of decoded) {
+    const box = document.createElement('div');
+    box.className = 'clause';
+
+    const head = document.createElement('div');
+    head.className = 'clause-head';
+    const h3 = document.createElement('h3');
+    h3.textContent = c.term;
+    head.appendChild(h3);
+    if (c.bit) {
+      const cost = document.createElement('span');
+      cost.className = 'cost';
+      cost.textContent = '− ' + rupees(c.costYou);
+      head.appendChild(cost);
+    }
+    box.appendChild(head);
+
+    const says = document.createElement('blockquote');
+    says.className = 'says';
+    says.textContent = c.saysWhat;
+    box.appendChild(says);
+
+    const means = document.createElement('p');
+    means.className = 'means';
+    means.textContent = c.meansWhat;
+    box.appendChild(means);
+
+    const watch = document.createElement('p');
+    watch.className = 'watch';
+    watch.textContent = c.watchFor;
+    box.appendChild(watch);
+
+    (c.bit ? bitBox : quietBox).appendChild(box);
+  }
+}
+
+el('controls').addEventListener('input', render);
+el('controls').addEventListener('change', render);
+render();
+</script>
